@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth h-full w-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KINETIC Energy — Taste the Surge</title>
+    <!-- Tailwind CSS v4 CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Syne for display, Plus Jakarta Sans for UI text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <!-- Three.js CDN for procedural 3D elements -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        :root {
+            --transition-speed: 0.4s; /* Snappy, responsive variant transitions */
+            --transition-timing: cubic-bezier(0.25, 1, 0.5, 1);
+            --theme-color: rgb(225, 29, 72);
+        }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden;
+            transition: background-color var(--transition-speed) var(--transition-timing);
+        }
+
+        .font-display {
+            font-family: 'Syne', sans-serif;
+        }
+
+        .font-editorial {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Snap targets inside container */
+        section {
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            height: 100%;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            flex-shrink: 0;
+            overflow-x: hidden; /* Prevent horizontal overflows */
+        }
+
+        /* Paper grain texture overlay to match the premium reference look */
+        .grain-texture {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 99;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Spaced Grid Background for Section 2, 3 & 5 */
+        .spaced-grid {
+            background-size: 240px 240px;
+            background-image: 
+                linear-gradient(to right, rgba(0, 0, 0, 0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 0, 0, 0.02) 1px, transparent 1px);
+        }
+
+        /* Premium transitions for interactive items */
+        .color-transition {
+            transition: color var(--transition-speed) var(--transition-timing),
+                        background-color var(--transition-speed) var(--transition-timing),
+                        border-color var(--transition-speed) var(--transition-timing),
+                        stroke var(--transition-speed) var(--transition-timing),
+                        fill var(--transition-speed) var(--transition-timing),
+                        transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Text stroke for the foreground layer of the 3D typography illusion */
+        .stroke-text {
+            -webkit-text-stroke: 1.5px currentColor;
+            color: transparent;
+        }
+
+        /* Outline utility for Defy Gravity layout */
+        .outline-title {
+            -webkit-text-stroke: 2px #ffffff;
+            color: transparent;
+        }
+
+        /* Premium Scrolled track dynamic scrollbar setup */
+        #scroll-viewport::-webkit-scrollbar {
+            width: 8px;
+        }
+        #scroll-viewport::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.04);
+            border-radius: 4px;
+        }
+        #scroll-viewport::-webkit-scrollbar-thumb {
+            background: var(--theme-color, #e11d48);
+            border-radius: 4px;
+            border: 1px solid transparent;
+            background-clip: padding-box;
+            transition: background-color var(--transition-speed) var(--transition-timing);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex items-center justify-center p-3 md:p-6 lg:p-8 overflow-hidden bg-rose-600 transition-colors duration-1000">
+
+    <!-- MAIN IMMERSIVE CONTAINER FRAME (Provides device container frame to optimize space) -->
+    <div id="app-container" class="relative w-full h-full max-w-[1440px] max-h-[900px] rounded-[24px] md:rounded-[32px] overflow-hidden shadow-[0_32px_96px_rgba(0,0,0,0.35)] bg-[#F3F3F1] border border-neutral-400/20 flex flex-col" style="transition: background-color var(--transition-speed) var(--transition-timing);">
+        
+        <!-- Paper Texture Inside Container -->
+        <div class="grain-texture"></div>
+
+        <!-- HEADER ELEMENT (Moved inside container frame so it does not scroll away) -->
+        <header id="main-header" class="absolute top-0 left-0 w-full z-40 px-6 md:px-12 py-8 flex justify-between items-center pointer-events-none text-neutral-900 color-transition">
+            <!-- Logo -->
+            <a href="#" class="group flex flex-col items-start gap-1 pointer-events-auto">
+                <span class="font-display text-2xl md:text-3xl font-extrabold tracking-tighter uppercase leading-none flex items-center gap-1">
+                    KINETIC<span id="logo-dot" class="inline-block w-2.5 h-2.5 rounded-full bg-rose-600 color-transition"></span>
+                </span>
+                <span class="text-[9px] font-bold tracking-[0.3em] text-neutral-400 uppercase">Energy Labs</span>
+            </a>
+
+            <!-- Right Shopping Cart Counter Button -->
+            <div class="pointer-events-auto">
+                <button onclick="toggleCartDrawer(true)" class="relative group bg-neutral-950 text-white p-3.5 px-6 rounded-full flex items-center gap-3 shadow-lg hover:bg-neutral-800 transition-all duration-300 cursor-pointer active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-white/80 group-hover:rotate-12 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                    </svg>
+                    <span class="text-xs font-bold tracking-wider">CART</span>
+                    <span id="cart-counter" class="bg-rose-600 text-white text-[10px] font-black w-5 h-5 flex items-center justify-center rounded-full color-transition shadow-inner">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- PREMIUM SLIDE-OUT CART DRAWER OVERLAY -->
+        <div id="cart-overlay" class="absolute inset-0 bg-neutral-950/45 backdrop-blur-xs z-50 opacity-0 pointer-events-none transition-opacity duration-500 flex justify-end" onclick="toggleCartDrawer(false)">
+            <div id="cart-drawer" class="w-full max-w-md bg-white h-full shadow-2xl p-8 flex flex-col justify-between translate-x-full transition-transform duration-500 ease-out" onclick="event.stopPropagation()">
+                <div>
+                    <!-- Drawer Header -->
+                    <div class="flex justify-between items-center border-b border-neutral-100 pb-6 font-sans">
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-display text-lg font-bold uppercase tracking-tight text-neutral-950">Your Cart</h3>
+                            <span id="cart-drawer-count" class="bg-neutral-100 text-neutral-800 text-xs font-bold px-2.5 py-1 rounded-full">0 Items</span>
+                        </div>
+                        <button onclick="toggleCartDrawer(false)" class="p-2 rounded-full hover:bg-neutral-100 transition-colors cursor-pointer">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-neutral-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Dynamic Cart Items Container -->
+                    <div id="cart-items-list" class="mt-6 flex flex-col gap-6 overflow-y-auto max-h-[50vh]">
+                        <!-- Items injected programmatically by updateCartUI() -->
+                    </div>
+                </div>
+
+                <!-- Footer Calculations & Checkout Actions -->
+                <div class="border-t border-neutral-100 pt-6 font-sans">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-sm font-semibold text-neutral-400 uppercase tracking-wider">Est. Subtotal</span>
+                        <span id="cart-subtotal" class="font-display text-2xl font-extrabold text-neutral-950">$0.00</span>
+                    </div>
+                    <button onclick="triggerCheckoutFlow()" class="w-full bg-neutral-950 hover:bg-neutral-800 text-white font-bold py-4 rounded-full shadow-lg transition-colors cursor-pointer active:scale-[0.98]">
+                        PROCEED TO CHECKOUT
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PREMIUM CUSTOM CHECKOUT SUCCESS MODAL -->
+        <div id="checkout-modal" class="absolute inset-0 bg-neutral-950/60 backdrop-blur-md z-50 opacity-0 pointer-events-none transition-opacity duration-500 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl transform scale-95 transition-transform duration-500 text-center font-sans">
+                <div class="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <h4 class="font-display text-2xl font-black uppercase tracking-tight mb-2 text-neutral-950">Surge Dispatched!</h4>
+                <p class="text-neutral-500 text-sm leading-relaxed mb-6">Your payment is confirmed. A fresh batch of KINETIC performance formulations is headed directly to your coordinates.</p>
+                <button onclick="closeCheckoutModal()" class="w-full bg-neutral-950 hover:bg-neutral-800 text-white font-bold py-3.5 rounded-full transition-colors cursor-pointer">
+                    CONTINUE EXPLORING
+                </button>
+            </div>
+        </div>
+
+        <!-- ABSOLUTE SOUND CONTROLLER HUD (Positioned safely at the bottom left) -->
+        <div class="absolute bottom-8 left-8 z-40 pointer-events-auto">
+            <div onclick="toggleSynthSounds()" class="flex items-center gap-3 bg-white/80 backdrop-blur-md border border-neutral-200/50 px-5 py-2.5 rounded-full cursor-pointer hover:bg-white shadow-xs hover:shadow-md transition-all duration-300">
+                <div class="flex gap-0.5 items-end h-3.5 w-4" id="audio-wave">
+                    <div class="w-0.5 h-3 bg-neutral-800 animate-pulse duration-500"></div>
+                    <div class="w-0.5 h-1.5 bg-neutral-800 animate-pulse duration-700" style="animation-delay: 0.15s"></div>
+                    <div class="w-0.5 h-2.5 bg-neutral-800 animate-pulse duration-600" style="animation-delay: 0.3s"></div>
+                    <div class="w-0.5 h-2 bg-neutral-800 animate-pulse duration-500" style="animation-delay: 0.45s"></div>
+                </div>
+                <span id="audio-status-label" class="text-[10px] font-black tracking-widest uppercase text-neutral-600">SOUND: ACTIVE</span>
+            </div>
+        </div>
+
+        <!-- Snapping Scroll Viewport Container -->
+        <div id="scroll-viewport" class="w-full h-full overflow-y-auto overflow-x-hidden scroll-smooth snap-y snap-mandatory select-none antialiased relative">
+            
+            <!-- FIXED STICKY 3D CANVAS WRAPPER (Now correctly stacked in scroll context to allow text layering!) -->
+            <div id="product-anchor" class="sticky top-0 left-0 w-full h-0 z-20 pointer-events-none overflow-visible">
+                <div id="canvas-3d-wrapper" class="w-full pointer-events-none overflow-visible" style="height: 900px;"></div>
+            </div>
+
+            <!-- SECTION 1: HERO DISPLAY -->
+            <section class="snap-start relative px-4 md:px-12 flex items-center justify-center overflow-visible">
+                
+                <!-- Center Intersecting Area (Perfectly centered inside Section 1) -->
+                <div class="relative w-full max-w-7xl h-[520px] flex items-center justify-between z-10">
+                    
+                    <!-- LEFT CAROUSEL CONTROL -->
+                    <button onclick="cycleVariant(-1)" class="group relative z-30 bg-white/70 hover:bg-white border border-neutral-200/60 hover:border-neutral-400 p-5 rounded-full shadow-md transition-all duration-300 active:scale-90 cursor-pointer pointer-events-auto" aria-label="Previous Variant">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-neutral-800 group-hover:-translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+
+                    <!-- TYPOGRAPHIC DEPTH ILLUSION CANVAS -->
+                    <div class="relative flex-grow h-full flex items-center justify-center">
+                        
+                        <!-- LAYER 1 (BACKGROUND): BACKDROP TYPOGRAPHY (Rendered behind can at default z-0) -->
+                        <div class="absolute inset-0 flex items-center justify-center overflow-visible pointer-events-none select-none w-full">
+                            <h1 id="back-text" class="font-display text-[15vw] md:text-[12.5rem] font-extrabold uppercase tracking-tighter text-neutral-900 leading-none opacity-95 transition-all duration-700 ease-out select-none whitespace-nowrap flex w-full justify-center items-center gap-[10vw] md:gap-[180px]">
+                                <span class="w-[45vw] text-right">FEE</span>
+                                <span class="w-[45vw] text-left font-editorial italic font-normal lowercase tracking-wide text-rose-600 color-transition">ling</span>
+                            </h1>
+                        </div>
+
+                        <!-- LAYER 3 (FOREGROUND): TEXT OVERLAY HOVERING IN FRONT OF THE CAN (Rendered in front at z-30) -->
+                        <div class="absolute inset-0 flex items-center justify-center overflow-visible pointer-events-none select-none z-30 w-full">
+                            <h1 id="front-text" class="font-display text-[14vw] md:text-[12.5rem] font-extrabold uppercase tracking-tighter text-transparent stroke-text leading-none transition-all duration-700 ease-out select-none whitespace-nowrap flex w-full justify-center items-center gap-[10vw] md:gap-[180px]">
+                                <span class="w-[45vw] text-right">FEE</span>
+                                <span class="w-[45vw] text-left font-editorial italic font-normal lowercase tracking-wide text-rose-600 color-transition">ling</span>
+                            </h1>
+                        </div>
+
+                    </div>
+
+                    <!-- RIGHT CAROUSEL CONTROL -->
+                    <button onclick="cycleVariant(1)" class="group relative z-30 bg-white/70 hover:bg-white border border-neutral-200/60 hover:border-neutral-400 p-5 rounded-full shadow-md transition-all duration-300 active:scale-90 cursor-pointer pointer-events-auto" aria-label="Next Variant">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-neutral-800 group-hover:translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </button>
+
+                </div>
+
+                <!-- FLOATING DYNAMIC MSRP / PRICE CONTAINER (Lifted further to bottom-28 to prevent overlaps!) -->
+                <div class="absolute bottom-28 left-6 md:left-12 flex flex-col gap-1 select-none z-30">
+                    <span class="text-[10px] font-black tracking-[0.3em] text-neutral-400 uppercase">MSRP:</span>
+                    <span id="dynamic-price" class="font-display text-4xl md:text-6xl font-extrabold tracking-tight leading-none text-rose-600 color-transition">$7.99</span>
+                </div>
+
+            </section>
+
+            <!-- SECTION 2: THE KINETIC SYNERGY (Right-Edge Peeking Layout) -->
+            <section class="snap-start relative py-32 spaced-grid border-t border-neutral-300/30 flex items-center w-full max-w-none overflow-visible">
+                <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center overflow-visible">
+                    
+                    <!-- Left Column (Slower editorial animations) -->
+                    <div id="section2-content" class="reveal-element flex flex-col gap-6 max-w-xl justify-self-start pl-6 md:pl-24 opacity-0 translate-y-12 transition-all duration-[2000ms] ease-out font-sans">
+                        <span class="text-xs font-black tracking-[0.4em] text-neutral-400 uppercase">02 / INTEGRATED MATRIX</span>
+                        
+                        <h2 class="font-display text-4xl md:text-6xl font-black tracking-tight leading-none uppercase">
+                            COGNITIVE <br>
+                            <span class="font-editorial italic font-normal lowercase tracking-wide text-rose-600 color-transition" id="sec2-accent-text">synergy</span>
+                        </h2>
+                        
+                        <p class="text-sm text-neutral-600 font-medium leading-relaxed mt-4">
+                            KINETIC isn't just an energy beverage; it's a bio-available cellular catalyst. Formulated with molecular precision, our unique complex bridges the gap between active mental focus and optimized physical endurance.
+                        </p>
+                        
+                        <div class="grid grid-cols-2 gap-8 mt-6">
+                            <div class="border-l-2 border-rose-600 pl-4 py-1 color-transition animate-duration-1000" id="benefit-border-1">
+                                <h4 class="text-xs font-black tracking-wider uppercase mb-1">Adaptive Hydration</h4>
+                                <p class="text-xs text-neutral-500 leading-normal">Pristine minerals perfectly balanced with cellular osmolytes to preserve deep muscular efficiency.</p>
+                            </div>
+                            <div class="border-l-2 border-rose-600 pl-4 py-1 color-transition animate-duration-1000" id="benefit-border-2">
+                                <h4 class="text-xs font-black tracking-wider uppercase mb-1">Neurotransmitter Drive</h4>
+                                <p class="text-xs text-neutral-500 leading-normal">Premium amino matrices crafted to enhance spatial reaction timing without artificial jitters.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column -->
+                    <div class="hidden md:block h-[500px] w-full"></div>
+
+                </div>
+            </section>
+
+            <!-- SECTION 3: CELLULAR METRICS (Left-Edge Peeking Layout) -->
+            <section class="snap-start relative py-32 spaced-grid border-t border-neutral-300/30 flex items-center w-full max-w-none overflow-visible">
+                <div class="w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center overflow-visible">
+                    
+                    <!-- Left Column -->
+                    <div class="hidden md:block h-[500px] w-full"></div>
+
+                    <!-- Right Column (Editorial stats / reference layout style) -->
+                    <div id="section3-content" class="reveal-element flex flex-col gap-6 max-w-xl justify-self-end pr-6 md:pr-24 opacity-0 translate-y-12 transition-all duration-[2000ms] ease-out">
+                        <span class="text-xs font-black tracking-[0.4em] text-neutral-400 uppercase" id="sec3-pretitle">03 / CELLULAR METRICS</span>
+                        
+                        <h2 class="font-display text-4xl md:text-6xl font-black tracking-tight leading-none uppercase">
+                            PERFECT <br>
+                            <span class="font-editorial italic font-normal lowercase tracking-wide text-rose-600 color-transition" id="sec3-accent-text">formulation</span>
+                        </h2>
+                        
+                        <!-- Reference stats lines with circular outline bullet icons -->
+                        <div class="flex flex-col gap-8 mt-6 font-sans">
+                            <div class="flex items-center gap-6">
+                                <div class="w-10 h-10 rounded-full border border-neutral-300 flex items-center justify-center flex-shrink-0">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-600 color-transition" id="metric-dot-1"></span>
+                                </div>
+                                <div>
+                                    <h3 class="font-display text-xl font-bold tracking-tight">10 CALORIES • ZERO SUGAR</h3>
+                                    <p class="text-xs text-neutral-500 leading-normal">Lightweight carbonated base with premium keto-friendly sweetening matrix.</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-6">
+                                <div class="w-10 h-10 rounded-full border border-neutral-300 flex items-center justify-center flex-shrink-0">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-600 color-transition" id="metric-dot-2"></span>
+                                </div>
+                                <div>
+                                    <h3 class="font-display text-xl font-bold tracking-tight">150mg AMINO ACID FOCUS</h3>
+                                    <p class="text-xs text-neutral-500 leading-normal">Engineered blend of L-Theanine and Taurine for long-range cognitive clarity.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-neutral-500 font-medium leading-relaxed mt-8 border-t border-neutral-300/30 pt-6">
+                            Symmetrically balanced formulation ensures an immediate energetic transition pathway with consistent performance output, critical for sustained focus and reaction metrics over extended tasks.
+                        </p>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SECTION 4: RADAR SPECIFICATION PANEL (Centered, scaled down with concentric spinning rings) -->
+            <section class="snap-start relative py-32 border-t border-neutral-300/30 flex items-center justify-center w-full max-w-none overflow-visible">
+                
+                <!-- Technical specs overlay layouts wrapped around the center -->
+                <div class="absolute inset-0 max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center pointer-events-none z-30 w-full">
+                    
+                    <!-- Left Diagnostic Column -->
+                    <div class="reveal-element flex flex-col gap-12 justify-center max-w-xs text-left opacity-0 translate-y-12 transition-all duration-[2000ms] ease-out">
+                        <div>
+                            <span class="text-[10px] font-black tracking-widest text-neutral-400 uppercase">DIAGNOSTIC 01</span>
+                            <h4 class="font-display text-xl font-bold tracking-tight mt-1">MICRO-ETCHED SLEEVE</h4>
+                            <p class="text-xs text-neutral-500 mt-2">Custom-molded premium matte texture creates optimized tactile comfort and condensation-wicking utility.</p>
+                        </div>
+
+                        <div>
+                            <span class="text-[10px] font-black tracking-widest text-neutral-400 uppercase">DIAGNOSTIC 02</span>
+                            <h4 class="font-display text-xl font-bold tracking-tight mt-1" id="diagnostic-accent-title-1">OPTIMIZED pH 7.2</h4>
+                            <p class="text-xs text-neutral-500 mt-2">Physiologically neutral baseline state formulated to promote deep bio-available absorption efficiency.</p>
+                        </div>
+                    </div>
+
+                    <!-- Right Diagnostic Column -->
+                    <div class="reveal-element flex flex-col gap-12 justify-center max-w-xs text-right opacity-0 translate-y-12 transition-all duration-[2000ms] ease-out">
+                        <div>
+                            <span class="text-[10px] font-black tracking-widest text-neutral-400 uppercase">DIAGNOSTIC 03</span>
+                            <h4 class="font-display text-xl font-bold tracking-tight mt-1" id="diagnostic-accent-title-2">CRYO-INSULATION</h4>
+                            <p class="text-xs text-neutral-500 mt-2">Lightweight dual-wall aluminum composite shell limits atmospheric heat transfer to stay cold longer.</p>
+                        </div>
+
+                        <div>
+                            <span class="text-[10px] font-black tracking-widest text-neutral-400 uppercase">DIAGNOSTIC 04</span>
+                            <h4 class="font-display text-xl font-bold tracking-tight mt-1">ZERO SYNTHETICS</h4>
+                            <p class="text-xs text-neutral-500 mt-2">Naturally derived active botanical compounds processed without standard heavy processing chemical agents.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- SECTION 5: THE CHAMPION (3D 3-Step Presentation Stage) -->
+            <section class="snap-start relative py-32 spaced-grid border-t border-neutral-300/30 flex items-center justify-center w-full max-w-none overflow-visible">
+                
+                <!-- Podium text content layout matching reference - Vertically aligned higher up in viewport -->
+                <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 max-w-7xl mx-auto px-6 md:px-12 flex flex-col justify-between h-[65%] pointer-events-none z-30 w-full">
+                    <!-- Top Center Header (Raised higher to never overlap the canister) -->
+                    <div class="reveal-element text-center flex flex-col items-center gap-1 opacity-0 translate-y-12 transition-all duration-[2000ms] ease-out -mt-10 md:-mt-16">
+                        <span class="text-[10px] font-black tracking-[0.4em] text-rose-600 uppercase" id="sec5-pretitle">LIMITED EDITION</span>
+                        <h2 class="font-display text-4xl md:text-6xl font-black tracking-tight leading-none uppercase">THE CHAMPION</h2>
+                    </div>
+
+                    <!-- Flanking details Centered higher up around the middle of the screen height -->
+                    <div class="flex flex-col md:flex-row justify-between items-center w-full my-auto gap-12 pb-16 md:pb-24">
+                        <!-- Left detail column -->
+                        <div class="reveal-element flex flex-col max-w-xs text-left opacity-0 translate-y-12 transition-all duration-[2000ms] ease-out font-sans">
+                            <span class="text-[10px] font-black tracking-widest text-rose-600 uppercase" id="sec5-rank">RANK 01</span>
+                            <h4 class="font-display text-xl font-bold tracking-tight mt-1">Elite Tier</h4>
+                            <p class="text-xs text-neutral-500 mt-2">Constructed with high-grade molecular matrices specifically prepared for maximum physical output and focus.</p>
+                        </div>
+
+                        <!-- Right detail column -->
+                        <div class="reveal-element flex flex-col max-w-xs text-right opacity-0 translate-y-12 transition-all duration-[2000ms] ease-out font-sans">
+                            <span class="text-[10px] font-black tracking-widest text-rose-600 uppercase" id="sec5-certified">CERTIFIED</span>
+                            <h4 class="font-display text-xl font-bold tracking-tight mt-1">Gold Standard</h4>
+                            <p class="text-xs text-neutral-500 mt-2">Meets all regulatory athletic safety compliance standards. Clean, healthy cellular fuel with zero crashed transitions.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- SECTION 6: SURGE BEYOND (Rising Bubble Particles Stage) -->
+            <section class="snap-start relative py-32 flex flex-col items-center justify-center w-full max-w-none overflow-visible bg-neutral-950 text-white border-t border-neutral-900">
+                
+                <!-- Raised to z-10 so particles floating at z-20 correctly render IN FRONT of the text! -->
+                <div class="absolute inset-0 max-w-7xl mx-auto px-6 md:px-12 flex flex-col justify-between py-24 z-10 pointer-events-none w-full font-sans">
+                    <!-- Top Badge -->
+                    <div class="reveal-element text-center opacity-0 translate-y-12 transition-all duration-[2000ms] ease-out">
+                        <span class="inline-block border border-white/20 px-6 py-2 rounded-full text-[10px] font-black tracking-[0.4em] text-neutral-400 uppercase font-sans">NEXT LEVEL PERFORMANCE</span>
+                    </div>
+
+                    <!-- Massive Bold Outline Typography Centerpiece with Raised Shop Button -->
+                    <div class="reveal-element text-center flex flex-col items-center justify-center my-auto opacity-0 translate-y-12 transition-all duration-[2000ms] ease-out gap-8">
+                        <h2 class="font-display text-7xl md:text-[9rem] font-black uppercase tracking-tighter leading-none flex flex-col items-center">
+                            <span class="outline-title">SURGE</span>
+                            <span class="flex items-baseline leading-none">
+                                BEYOND<span class="inline-block w-4 h-4 md:w-8 md:h-8 bg-rose-600 ml-2 color-transition" id="sec6-dot"></span>
+                            </span>
+                        </h2>
+                        <!-- Raised CTA Shop Button -->
+                        <div class="pointer-events-auto">
+                            <button onclick="addActiveProductToCart()" class="bg-white hover:bg-neutral-200 text-neutral-950 font-bold px-12 py-4 rounded-full shadow-2xl transition-all duration-300 cursor-pointer active:scale-95 text-xs tracking-widest uppercase">
+                                SHOP COLLECTION
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Micro footer disclaimer note -->
+                    <div class="text-center opacity-30 text-[9px] tracking-wider uppercase">
+                        Lab Formulated • Sustainably Processed • Kinetic Beverage LLC
+                    </div>
+                </div>
+
+                <!-- FOOTER ELEMENT (Placed absolutely inside Section 6 so it displays on true bottom scroll) -->
+                <footer class="absolute bottom-0 left-0 w-full py-6 border-t border-white/5 flex flex-col md:flex-row justify-between items-center px-6 md:px-12 gap-6 pointer-events-auto z-40 bg-neutral-950 text-neutral-400">
+                    <!-- Left offset to avoid overlap with sound active element -->
+                    <div class="hidden md:block w-48"></div>
+                    
+                    <!-- Copyright Note -->
+                    <div class="text-[9px] font-medium text-neutral-500 text-center md:text-right leading-relaxed">
+                        © 2026 The KINETIC Beverage Labs. All rights reserved.<br>
+                        Engineered for explosive outputs and focus.
+                    </div>
+                </footer>
+
+            </section>
+
+        </div>
+    </div>
+
+    <!-- PREMIUM WEB AUDIO SYNTHESIZER AND INTERACTIVE STATE LOGIC -->
+    <script>
+        // High fidelity configuration for the energy drink product variants
+        const variants = [
+            {
+                index: 0,
+                name: "Crimson Burst",
+                bgLeft: "FEE",
+                bgRight: "ling",
+                themeColor: "rgb(225, 29, 72)", // rose-600
+                themeBg: "#F3F3F1",
+                colors: { primary: '#e11d48', secondary: '#9f1239', accent: '#4c0519' },
+                accentClass: "text-rose-600",
+                badgeBg: "rgb(225, 29, 72)",
+                tagline: "CRIMSON BURST",
+                borderColor: "rgba(225, 29, 72, 0.1)",
+                price: "$7.99",
+                cartIcon: `<svg viewBox="0 0 100 100" class="w-full h-full"><defs><linearGradient id="g0" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e11d48"/><stop offset="100%" stop-color="#4c0519"/></linearGradient></defs><rect x="35" y="15" width="30" height="70" rx="6" fill="url(#g0)"/><circle cx="50" cy="50" r="8" fill="#fff"/></svg>`
+            },
+            {
+                index: 1,
+                name: "Volt Lime",
+                bgLeft: "VOL",
+                bgRight: "tage",
+                themeColor: "rgb(132, 204, 22)", // lime-500
+                themeBg: "#EEF0EB",
+                colors: { primary: '#84cc16', secondary: '#65a30d', accent: '#365314' },
+                accentClass: "text-lime-500",
+                badgeBg: "rgb(132, 204, 22)",
+                tagline: "VOLT LIME",
+                borderColor: "rgba(132, 204, 22, 0.1)",
+                price: "$6.77",
+                cartIcon: `<svg viewBox="0 0 100 100" class="w-full h-full"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#84cc16"/><stop offset="100%" stop-color="#365314"/></linearGradient></defs><rect x="35" y="15" width="30" height="70" rx="6" fill="url(#g1)"/><path d="M45 45h10v10H45z" fill="#fff"/></svg>`
+            },
+            {
+                index: 2,
+                name: "Cosmic Ocean",
+                bgLeft: "DEE",
+                bgRight: "pness",
+                themeColor: "rgb(79, 70, 229)", // indigo-600
+                themeBg: "#ECEFF3",
+                colors: { primary: '#4f46e5', secondary: '#3730a3', accent: '#1e1b4b' },
+                accentClass: "text-indigo-600",
+                badgeBg: "rgb(79, 70, 229)",
+                tagline: "COSMIC OCEAN",
+                borderColor: "rgba(79, 70, 229, 0.1)",
+                price: "$9.99",
+                cartIcon: `<svg viewBox="0 0 100 100" class="w-full h-full"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#1e1b4b"/></linearGradient></defs><rect x="35" y="15" width="30" height="70" rx="6" fill="url(#g2)"/><polygon points="50,42 58,58 42,58" fill="#fff"/></svg>`
+            }
+        ];
+
+        let activeIdx = 0;
+        let isTransitioning = false;
+        let isMuted = false;
+
+        // Interactive Shopping Cart State - Starts completely empty
+        let cartItems = [];
+
+        // Premium Audio Synthesizer: Generates tactile feedback natively via Web Audio API
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function synthTransitionSwoosh() {
+            if (isMuted) return;
+            try {
+                const ctx = getAudioContext();
+                const osc = ctx.createOscillator();
+                const filter = ctx.createBiquadFilter();
+                const gain = ctx.createGain();
+
+                osc.type = 'sawtooth';
+                filter.type = 'lowpass';
+
+                osc.frequency.setValueAtTime(140, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(45, ctx.currentTime + 0.6);
+
+                filter.frequency.setValueAtTime(350, ctx.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(120, ctx.currentTime + 0.6);
+
+                gain.gain.setValueAtTime(0.35, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start();
+                osc.stop(ctx.currentTime + 0.6);
+            } catch (e) {
+                console.warn("Audio synthesis failed:", e);
+            }
+        }
+
+        function synthCanCrackSound() {
+            if (isMuted) return;
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+
+                const osc1 = ctx.createOscillator();
+                const gain1 = ctx.createGain();
+                osc1.type = 'triangle';
+                osc1.frequency.setValueAtTime(150, now);
+                osc1.frequency.exponentialRampToValueAtTime(380, now + 0.08);
+                gain1.gain.setValueAtTime(0.45, now);
+                gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                
+                osc1.connect(gain1);
+                gain1.connect(ctx.destination);
+                osc1.start();
+                osc1.stop(now + 0.12);
+
+                const bufferSize = ctx.sampleRate * 0.8;
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+
+                const noise = ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const noiseFilter = ctx.createBiquadFilter();
+                noiseFilter.type = 'bandpass';
+                noiseFilter.frequency.value = 5500;
+                noiseFilter.Q.value = 1.5;
+
+                const noiseGain = ctx.createGain();
+                noiseGain.gain.setValueAtTime(0.08, now);
+                noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+
+                noise.connect(noiseFilter);
+                noiseFilter.connect(noiseGain);
+                noiseGain.connect(ctx.destination);
+
+                noise.start();
+                noise.stop(now + 0.8);
+            } catch (e) {
+                console.warn("Audio synthesis failed:", e);
+            }
+        }
+
+        // ==========================================
+        // THREE.JS HIGH-FIDELITY 3D CYLINDER SETUP
+        // ==========================================
+        let scene, camera, renderer, canGroup, canvasTexture, bodyMaterial;
+        let visibleWidth = 0; // Dynamic boundary tracking
+        let radarGroup, innerRing, outerRing; // Spinning futuristic target rings
+        let podiumGroup, podiumRing; // Elegant 3-tier 3D stage base
+        let bubbleGroup, bubbles = []; // Immersive rising bubbles
+        let lowPolyGroup, polyParticles = []; // Low-poly triangles / pyramidal particles
+        
+        // High resolution aspect-corrected 2D canvas texture builder (2048 x 920 matches unwrapped cylinder ratio)
+        const offscreenCanvas = document.createElement('canvas');
+        offscreenCanvas.width = 2048;
+        offscreenCanvas.height = 920;
+        const ctx2d = offscreenCanvas.getContext('2d');
+
+        // Helper text wrapping function for the dynamic back ingredients panel
+        function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+            const words = text.split(' ');
+            let line = '';
+            let currentY = y;
+            for (let n = 0; n < words.length; n++) {
+                let testLine = line + words[n] + ' ';
+                let metrics = ctx.measureText(testLine);
+                let testWidth = metrics.width;
+                if (testWidth > maxWidth && n > 0) {
+                    ctx.fillText(line, x, currentY);
+                    line = words[n] + ' ';
+                    currentY += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line, x, currentY);
+            return currentY;
+        }
+
+        // Draw structural mock barcode for back texture wrap
+        function drawBarcode(ctx, x, y, width, height) {
+            ctx.save();
+            // Background label
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.fillRect(x - 15, y - 8, width + 30, height + 28);
+            
+            ctx.fillStyle = '#000000';
+            let currentX = x;
+            const endX = x + width;
+            ctx.font = 'bold 10px monospace';
+            ctx.textAlign = 'center';
+            
+            let barIndex = 0;
+            const barPattern = [1, 2, 4, 1, 2, 1, 3, 2, 1, 1, 2, 4, 3, 1, 2, 1, 2, 3, 1, 4, 1, 2];
+            while (currentX < endX) {
+                const barWidth = (barPattern[barIndex % barPattern.length]) * 1.5;
+                if (barIndex % 2 === 0) {
+                    ctx.fillRect(currentX, y, Math.min(barWidth, endX - currentX), height);
+                }
+                currentX += barWidth;
+                barIndex++;
+            }
+            ctx.fillText("0   12498   45012   9", x + width / 2, y + height + 16);
+            ctx.restore();
+        }
+
+        // Draw rounded pill contours on 2D texture surfaces
+        function drawPillShape(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        // Safe helper function to set styling parameters to prevent TypeError crashes
+        function setSafeStyle(id, property, value) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.style[property] = value;
+            }
+        }
+
+        // Dynamic high-res can labeling routine
+        function renderLabelTexture(variant) {
+            ctx2d.clearRect(0, 0, 2048, 920);
+
+            // Draw background gradient spanning full canvas
+            const grad = ctx2d.createLinearGradient(0, 0, 2048, 0);
+            grad.addColorStop(0, variant.colors.accent);
+            grad.addColorStop(0.3, variant.colors.primary);
+            grad.addColorStop(0.5, variant.colors.secondary);
+            grad.addColorStop(0.7, variant.colors.primary);
+            grad.addColorStop(1, variant.colors.accent);
+            ctx2d.fillStyle = grad;
+            ctx2d.fillRect(0, 0, 2048, 920);
+
+            // Dynamic side shadows/light simulations over cylindrical wrapper - Softer shadows for brighter edges
+            const depthGrad = ctx2d.createLinearGradient(0, 0, 2048, 0);
+            depthGrad.addColorStop(0, 'rgba(0,0,0,0.25)');
+            depthGrad.addColorStop(0.2, 'rgba(0,0,0,0.05)');
+            depthGrad.addColorStop(0.5, 'rgba(255,255,255,0.08)');
+            depthGrad.addColorStop(0.8, 'rgba(0,0,0,0.08)');
+            depthGrad.addColorStop(1, 'rgba(0,0,0,0.25)');
+            ctx2d.fillStyle = depthGrad;
+            ctx2d.fillRect(0, 0, 2048, 920);
+
+            // ==========================================
+            // FRONT FACE PANEL (Center X = 1024)
+            // ==========================================
+            ctx2d.fillStyle = 'rgba(255, 255, 255, 0.9)'; 
+            ctx2d.font = 'bold 20px "Plus Jakarta Sans", sans-serif';
+            ctx2d.textAlign = 'center';
+            ctx2d.letterSpacing = '14px';
+            ctx2d.fillText('HIGH PERFORMANCE', 1024, 170);
+
+            ctx2d.fillStyle = '#ffffff';
+            ctx2d.font = '900 110px "Syne", sans-serif';
+            ctx2d.letterSpacing = '-4px';
+            ctx2d.fillText('KINETIC', 1024, 285);
+
+            // Center Dynamic Icons
+            ctx2d.fillStyle = '#ffffff';
+            ctx2d.shadowColor = 'rgba(255, 255, 255, 0.6)'; 
+            ctx2d.shadowBlur = 20;
+            ctx2d.beginPath();
+
+            if (variant.index === 0) {
+                // Lightning bolt
+                ctx2d.moveTo(1024, 350);
+                ctx2d.lineTo(942, 530);
+                ctx2d.lineTo(1012, 530);
+                ctx2d.lineTo(972, 710);
+                ctx2d.lineTo(1122, 480);
+                ctx2d.lineTo(1042, 480);
+                ctx2d.closePath();
+                ctx2d.fill();
+            } else if (variant.index === 1) {
+                // Bio / Atom orbit
+                ctx2d.arc(1024, 510, 45, 0, Math.PI * 2);
+                ctx2d.fill();
+                ctx2d.lineWidth = 10;
+                ctx2d.strokeStyle = '#ffffff';
+                ctx2d.beginPath();
+                ctx2d.ellipse(1024, 510, 110, 35, Math.PI / 4, 0, Math.PI * 2);
+                ctx2d.stroke();
+                ctx2d.beginPath();
+                ctx2d.ellipse(1024, 510, 110, 35, -Math.PI / 4, 0, Math.PI * 2);
+                ctx2d.stroke();
+            } else {
+                // Planet / Cosmic Saturn
+                ctx2d.arc(1024, 510, 55, 0, Math.PI * 2);
+                ctx2d.fill();
+                ctx2d.lineWidth = 12;
+                ctx2d.strokeStyle = 'rgba(255,255,255,0.95)';
+                ctx2d.beginPath();
+                ctx2d.ellipse(1024, 510, 130, 30, -Math.PI / 6, 0, Math.PI * 2);
+                ctx2d.stroke();
+            }
+
+            ctx2d.shadowBlur = 0; // Reset canvas shadows
+
+            // Draw bottom tagline label pill
+            const textString = variant.tagline;
+            ctx2d.font = 'bold 22px "Plus Jakarta Sans", sans-serif';
+            ctx2d.letterSpacing = '6px';
+            const width = ctx2d.measureText(textString).width;
+            
+            ctx2d.fillStyle = 'rgba(255, 255, 255, 0.22)'; 
+            ctx2d.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx2d.lineWidth = 3;
+            drawPillShape(ctx2d, 1024 - (width/2) - 30, 710, width + 60, 54, 27);
+
+            ctx2d.fillStyle = '#ffffff';
+            ctx2d.fillText(textString, 1024, 745);
+
+            ctx2d.fillStyle = 'rgba(255, 255, 255, 0.5)'; 
+            ctx2d.font = 'bold 18px monospace';
+            ctx2d.letterSpacing = '8px';
+            ctx2d.fillText('355 ML • 12 FL OZ', 1024, 835);
+
+
+            // ==========================================
+            // BACK-LEFT PANEL (Nutrition Facts: X = 320)
+            // ==========================================
+            const bx = 180;
+            ctx2d.fillStyle = '#ffffff';
+            ctx2d.textAlign = 'left';
+
+            // Bold Nutrition header
+            ctx2d.font = 'bold 36px "Syne", sans-serif';
+            ctx2d.fillText('Nutrition Facts', bx, 180);
+            
+            ctx2d.font = '14px "Plus Jakarta Sans", sans-serif';
+            ctx2d.fillText('1 serving per container', bx, 210);
+            ctx2d.font = 'bold 15px "Plus Jakarta Sans", sans-serif';
+            ctx2d.fillText('Serving size           1 can (355ml)', bx, 230);
+
+            // Thick line
+            ctx2d.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx2d.fillRect(bx, 245, 290, 6);
+
+            // Amount / Calories
+            ctx2d.fillStyle = '#ffffff';
+            ctx2d.font = 'bold 14px "Plus Jakarta Sans", sans-serif';
+            ctx2d.fillText('Amount per serving', bx, 275);
+            ctx2d.font = '900 48px "Syne", sans-serif';
+            ctx2d.fillText('Calories', bx, 335);
+            ctx2d.font = '900 64px "Syne", sans-serif';
+            ctx2d.textAlign = 'right';
+            ctx2d.fillText('10', bx + 290, 335);
+
+            // Medium line
+            ctx2d.fillStyle = 'rgba(255, 255, 255, 0.75)';
+            ctx2d.fillRect(bx, 350, 290, 3);
+
+            // Macro details
+            ctx2d.textAlign = 'left';
+            ctx2d.font = 'bold 14px "Plus Jakarta Sans", sans-serif';
+            const rows = [
+                { label: "Total Fat 0g", val: "0%" },
+                { label: "Sodium 40mg", val: "2%" },
+                { label: "Total Carbohydrate 1g", val: "0%" },
+                { label: "  Total Sugars 0g", val: "" },
+                { label: "    Includes 0g Added Sugars", val: "0%" },
+                { label: "Protein 0g", val: "" },
+                { label: "Vitamin B6 1.7mg", val: "100%" },
+                { label: "Vitamin B12 2.4mcg", val: "100%" },
+                { label: "L-Theanine 150mg", val: "†" },
+                { label: "Panax Ginseng 100mg", val: "†" }
+            ];
+
+            let rowY = 375;
+            rows.forEach((row, i) => {
+                ctx2d.fillStyle = '#ffffff';
+                ctx2d.font = row.label.startsWith(" ") ? '13px "Plus Jakarta Sans"' : 'bold 14px "Plus Jakarta Sans"';
+                ctx2d.fillText(row.label, bx, rowY);
+                ctx2d.textAlign = 'right';
+                ctx2d.fillText(row.val, bx + 290, rowY);
+                ctx2d.textAlign = 'left';
+
+                // Thin separating lines
+                ctx2d.fillStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx2d.fillRect(bx, rowY + 8, 290, 1);
+                rowY += 32;
+            });
+
+            ctx2d.fillStyle = 'rgba(255, 255, 255, 0.65)';
+            ctx2d.font = 'italic 11px "Plus Jakarta Sans"';
+            ctx2d.fillText('† Daily Value (DV) not established.', bx, rowY + 12);
+
+
+            // ==========================================
+            // BACK-RIGHT PANEL (Ingredients & Barcode: X = 1728)
+            // ==========================================
+            const rx = 1580;
+            ctx2d.fillStyle = '#ffffff';
+            ctx2d.textAlign = 'left';
+
+            ctx2d.font = 'bold 24px "Syne", sans-serif';
+            ctx2d.fillText('INGREDIENTS', rx, 180);
+
+            ctx2d.fillStyle = 'rgba(255, 255, 255, 0.9)'; 
+            ctx2d.font = '600 13px "Plus Jakarta Sans", sans-serif';
+            const rawIngredients = "Carbonated Purified Water, Citric Acid, Natural Essence and Botanical Flavor Extracts, Taurine, L-Theanine, Caffeine Anhydrous, Panax Ginseng Root Extract, Sucralose, Sodium Citrate, Niacidamide (Vit B3), Pyridoxine Hydrochloride (Vit B6), Cyanocobalamin (Vit B12).";
+            
+            // Text Wrap the ingredients neatly over the can side
+            const ingY = wrapText(ctx2d, rawIngredients, rx, 215, 290, 20);
+
+            // Warnings/Caffeine Notes
+            ctx2d.fillStyle = '#ffffff';
+            ctx2d.font = 'bold 14px "Plus Jakarta Sans", sans-serif';
+            ctx2d.fillText('CAFFEINE CONTENT: 150mg / can', rx, ingY + 40);
+
+            ctx2d.fillStyle = 'rgba(255, 255, 255, 0.75)'; 
+            ctx2d.font = 'italic 12px "Plus Jakarta Sans", sans-serif';
+            const warningText = "Caution: Not recommended for children, pregnant individuals, or those sensitive to caffeine.";
+            const warnY = wrapText(ctx2d, warningText, rx, ingY + 65, 290, 18);
+
+            // Barcode Drawing
+            drawBarcode(ctx2d, rx + 45, warnY + 45, 200, 75);
+        }
+
+        // Calculate visible viewport boundaries in ThreeJS coordinates
+        function calculateSceneBounds() {
+            if (!camera) return;
+            const tempFOV = (camera.fov * Math.PI) / 180;
+            const visibleHeight = 2 * Math.tan(tempFOV / 2) * camera.position.z;
+            visibleWidth = visibleHeight * camera.aspect;
+        }
+
+        // Create customizable spinning diagnostic dashed lines
+        function createRadarRing(radius, dashSize, gapSize, initialColor) {
+            const points = [];
+            const segments = 128;
+            for (let i = 0; i <= segments; i++) {
+                const theta = (i / segments) * Math.PI * 2;
+                points.push(new THREE.Vector3(Math.cos(theta) * radius, Math.sin(theta) * radius, 0));
+            }
+            const geometry = new THREE.BufferGeometry().setFromPoints(points);
+            const material = new THREE.LineDashedMaterial({
+                color: initialColor,
+                dashSize: dashSize,
+                gapSize: gapSize,
+                transparent: true,
+                opacity: 0,
+                linewidth: 2
+            });
+            const line = new THREE.Line(geometry, material);
+            line.computeLineDistances();
+            return line;
+        }
+
+        function init3DCan() {
+            const container = document.getElementById('canvas-3d-wrapper');
+            if (!container) return;
+            
+            // Constrain canvas container layout explicitly to match viewport limits of container bezel
+            const appContainer = document.getElementById('app-container');
+            if (appContainer) {
+                container.style.height = appContainer.clientHeight + 'px';
+            }
+            
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            // Scene and Setup
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+            camera.position.z = 7.5;
+            calculateSceneBounds();
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            // Group container for can components
+            canGroup = new THREE.Group();
+
+            // Set initial beautiful scale on hero section to match previous contained box look
+            canGroup.scale.set(0.55, 0.55, 0.55);
+
+            // Setup Label texture properties
+            renderLabelTexture(variants[0]);
+            canvasTexture = new THREE.CanvasTexture(offscreenCanvas);
+            canvasTexture.wrapS = THREE.RepeatWrapping;
+            
+            canvasTexture.repeat.x = 1; 
+            
+            canvasTexture.minFilter = THREE.LinearMipmapLinearFilter;
+            canvasTexture.magFilter = THREE.LinearFilter;
+            canvasTexture.generateMipmaps = true;
+            
+            const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+            canvasTexture.anisotropy = maxAnisotropy;
+
+            // PROCEDURAL MICRO-ALUMINUM BRUSHED NOISE TEXTURE
+            const noiseCanvas = document.createElement('canvas');
+            noiseCanvas.width = 1024;
+            noiseCanvas.height = 1024;
+            const noiseCtx = noiseCanvas.getContext('2d');
+            const noiseImgData = noiseCtx.createImageData(1024, 1024);
+            for (let i = 0; i < noiseImgData.data.length; i += 4) {
+                const val = Math.floor(125 + Math.random() * 25);
+                noiseImgData.data[i] = val;     
+                noiseImgData.data[i+1] = val;   
+                noiseImgData.data[i+2] = val;   
+                noiseImgData.data[i+3] = 255;   
+            }
+            noiseCtx.putImageData(noiseImgData, 0, 0);
+            
+            const noiseTexture = new THREE.CanvasTexture(noiseCanvas);
+            noiseTexture.wrapS = THREE.RepeatWrapping;
+            noiseTexture.wrapT = THREE.RepeatWrapping;
+            noiseTexture.repeat.set(4, 2); 
+
+            // Body Cylindrical Mesh
+            const bodyGeo = new THREE.CylinderGeometry(1.35, 1.35, 3.8, 64, 1, true);
+            bodyMaterial = new THREE.MeshStandardMaterial({
+                map: canvasTexture,
+                bumpMap: noiseTexture,
+                bumpScale: 0.012,     
+                roughness: 0.25,      
+                metalness: 0.40,      
+            });
+            const bodyMesh = new THREE.Mesh(bodyGeo, bodyMaterial);
+            canGroup.add(bodyMesh);
+
+            // Aluminum Accents materials
+            const silverMaterial = new THREE.MeshStandardMaterial({
+                color: 0xeeeeee,      
+                metalness: 0.90,
+                roughness: 0.15,
+                bumpMap: noiseTexture,
+                bumpScale: 0.005
+            });
+
+            // Top Bevel Rim
+            const topCollarGeo = new THREE.CylinderGeometry(1.35, 1.30, 0.15, 64);
+            const topCollar = new THREE.Mesh(topCollarGeo, silverMaterial);
+            topCollar.position.y = 1.9 + 0.075;
+            canGroup.add(topCollar);
+
+            const topLidGeo = new THREE.CylinderGeometry(1.30, 1.30, 0.02, 64);
+            const topLid = new THREE.Mesh(topLidGeo, silverMaterial);
+            topLid.position.y = 1.9 + 0.15;
+            canGroup.add(topLid);
+
+            // Bottom Bevel Rim
+            const bottomCollarGeo = new THREE.CylinderGeometry(1.30, 1.35, 0.15, 64);
+            const bottomCollar = new THREE.Mesh(bottomCollarGeo, silverMaterial);
+            bottomCollar.position.y = -1.9 - 0.075;
+            canGroup.add(bottomCollar);
+
+            const bottomLidGeo = new THREE.CylinderGeometry(1.30, 1.30, 0.02, 64);
+            const bottomLid = new THREE.Mesh(bottomLidGeo, silverMaterial);
+            bottomLid.position.y = -1.9 - 0.15;
+            canGroup.add(bottomLid);
+
+            scene.add(canGroup);
+
+            // Tilted aesthetic rotation matches Coca Cola reference design (-10 deg)
+            canGroup.rotation.z = -0.18;
+            canGroup.rotation.x = 0.15;
+
+            // ==========================================
+            // DIAGNOSTIC RADAR RINGS SYSTEM
+            // ==========================================
+            radarGroup = new THREE.Group();
+            radarGroup.position.set(0, 0, -0.4); 
+            scene.add(radarGroup);
+
+            const initialVariantColor = new THREE.Color(variants[0].themeColor);
+            innerRing = createRadarRing(1.8, 0.15, 0.08, initialVariantColor);
+            outerRing = createRadarRing(2.6, 0.35, 0.12, initialVariantColor);
+            radarGroup.add(innerRing);
+            radarGroup.add(outerRing);
+
+            // ==========================================
+            // 3D METALLIC 3-STEP PRESENTATION PODIUM (Section 5)
+            // ==========================================
+            podiumGroup = new THREE.Group();
+            podiumGroup.position.set(0, -15, -0.5); // Starts hidden deep below
+            scene.add(podiumGroup);
+
+            const podiumDarkMetal = new THREE.MeshStandardMaterial({
+                color: 0x111111,
+                roughness: 0.12,
+                metalness: 0.95,
+                bumpMap: noiseTexture,
+                bumpScale: 0.003
+            });
+
+            // Tier 1 (Bottom Step)
+            const podiumBaseGeo = new THREE.CylinderGeometry(2.4, 2.6, 0.4, 64);
+            const podiumBase = new THREE.Mesh(podiumBaseGeo, podiumDarkMetal);
+            podiumBase.position.y = -0.9;
+            podiumGroup.add(podiumBase);
+
+            // Tier 2 (Middle Step)
+            const podiumMidGeo = new THREE.CylinderGeometry(1.9, 1.9, 0.5, 64);
+            const podiumMid = new THREE.Mesh(podiumMidGeo, podiumDarkMetal);
+            podiumMid.position.y = -0.45;
+            podiumGroup.add(podiumMid);
+
+            // Tier 3 (Top Step)
+            const podiumTopGeo = new THREE.CylinderGeometry(1.4, 1.4, 0.6, 64);
+            const podiumTop = new THREE.Mesh(podiumTopGeo, podiumDarkMetal);
+            podiumTop.position.y = 0.1;
+            podiumGroup.add(podiumTop);
+
+            // Glowing Neon Edge Ring (On top step rim)
+            const podiumRingGeo = new THREE.TorusGeometry(1.4, 0.03, 8, 64);
+            const podiumRingMat = new THREE.MeshBasicMaterial({
+                color: initialVariantColor,
+                transparent: true,
+                opacity: 0.95
+            });
+            podiumRing = new THREE.Mesh(podiumRingGeo, podiumRingMat);
+            podiumRing.rotation.x = Math.PI / 2;
+            podiumRing.position.y = 0.4;
+            podiumGroup.add(podiumRing);
+
+            // ==========================================
+            // IMMERSIVE FLOATING 3D BUBBLES ENGINE (Spheres with gloss reflection)
+            // ==========================================
+            bubbleGroup = new THREE.Group();
+            scene.add(bubbleGroup);
+
+            // Initialize shiny sphere geometries representing actual bubbles
+            const bubbleGeo = new THREE.SphereGeometry(0.12, 16, 16);
+            for (let i = 0; i < 60; i++) {
+                const bMat = new THREE.MeshStandardMaterial({
+                    color: 0xffffff,
+                    roughness: 0.02,
+                    metalness: 0.1,
+                    transparent: true,
+                    opacity: 0.45
+                });
+                const bMesh = new THREE.Mesh(bubbleGeo, bMat);
+                
+                // Spread across coordinate field - constrained from the far right scrollbar
+                bMesh.position.set(
+                    (Math.random() - 0.5) * 5.8,
+                    (Math.random() - 0.5) * 12,
+                    (Math.random() - 0.5) * 3
+                );
+                
+                const variantColorTypes = ['light', 'exact', 'dark'];
+                bubbles.push({
+                    mesh: bMesh,
+                    baseX: bMesh.position.x,
+                    speedY: 0.015 + Math.random() * 0.025,
+                    swaySpeed: 1 + Math.random() * 3,
+                    swayAmount: 0.2 + Math.random() * 0.5,
+                    colorType: variantColorTypes[i % 3],
+                    scale: 0.3 + Math.random() * 0.8
+                });
+                
+                bubbleGroup.add(bMesh);
+            }
+
+            // ==========================================
+            // IMMERSIVE LOW-POLY PYRAMID CHIPS (Section 6)
+            // ==========================================
+            lowPolyGroup = new THREE.Group();
+            scene.add(lowPolyGroup);
+
+            const polyGeo = new THREE.TetrahedronGeometry(0.18);
+            const polyMaterial = new THREE.MeshStandardMaterial({
+                color: 0x333333,
+                roughness: 0.4,
+                metalness: 0.7,
+                flatShading: true
+            });
+
+            for (let i = 0; i < 25; i++) {
+                const pMesh = new THREE.Mesh(polyGeo, polyMaterial.clone());
+                pMesh.position.set(
+                    (Math.random() - 0.5) * 5.8,
+                    (Math.random() - 0.5) * 12,
+                    (Math.random() - 0.5) * 4
+                );
+                pMesh.rotation.set(
+                    Math.random() * Math.PI,
+                    Math.random() * Math.PI,
+                    0
+                );
+                polyParticles.push({
+                    mesh: pMesh,
+                    baseX: pMesh.position.x,
+                    speedY: 0.008 + Math.random() * 0.012,
+                    swaySpeed: 0.5 + Math.random() * 1.5,
+                    swayAmount: 0.15 + Math.random() * 0.3,
+                    rotSpeedX: (Math.random() - 0.5) * 0.02,
+                    rotSpeedY: (Math.random() - 0.5) * 0.02,
+                    scale: 0.4 + Math.random() * 0.8
+                });
+                lowPolyGroup.add(pMesh);
+            }
+
+            // ==========================================
+            // HIGH-FIDELITY LIGHTING RIG SETUP
+            // ==========================================
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0x555555, 1.2);
+            hemiLight.position.set(0, 10, 0);
+            scene.add(hemiLight);
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.85); 
+            scene.add(ambientLight);
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.6); 
+            keyLight.position.set(5, 5, 5);
+            scene.add(keyLight);
+
+            const fillLight = new THREE.DirectionalLight(0xffffff, 0.65); 
+            fillLight.position.set(-5, 3, 2);
+            scene.add(fillLight);
+
+            const pointLight = new THREE.PointLight(0xffffff, 0.9, 12); 
+            pointLight.position.set(0, 0, 4);
+            scene.add(pointLight);
+
+            setupCylinderControls();
+            runAnimationLoop();
+        }
+
+        // Auto spin and scroll tracking targets:
+        let spinVelocity = 0.0075; 
+        let targetSpinVelocity = 0.0075; 
+        let floatTime = 0;
+
+        // Scroll state interpolation targets
+        let targetX = 0;
+        let targetYPosition = 0;
+        let targetScale = 0.55;
+        let targetZRotation = -0.18;
+        let targetXRotation = 0.15;
+        let radarTargetOpacity = 0;
+        let bubbleTargetOpacity = 0.08; // Keep them present but subtle initially
+
+        function setupCylinderControls() {
+            const raycaster = new THREE.Raycaster();
+            const mouse = new THREE.Vector2();
+            const container = document.getElementById('canvas-3d-wrapper');
+
+            window.addEventListener('click', (event) => {
+                if (!container) return;
+                if (event.target.closest('button, a, [onclick], #cart-drawer')) {
+                    return;
+                }
+
+                // Precision bound assessment inside custom mockup device container
+                const rect = container.getBoundingClientRect();
+                mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+                mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+                raycaster.setFromCamera(mouse, camera);
+                const intersects = raycaster.intersectObjects(canGroup.children, true);
+
+                if (intersects.length > 0) {
+                    synthCanCrackSound();
+                    spinVelocity = 0.35; 
+                    addActiveProductToCart();
+                }
+            });
+        }
+
+        // Updated alignment metrics so the can aligns beautifully relative to centers of all panels
+        function runAnimationLoop() {
+            function render() {
+                requestAnimationFrame(render);
+                floatTime += 0.012;
+
+                // Smooth scrolling translations based on scrolling progress
+                canGroup.position.x += (targetX - canGroup.position.x) * 0.08;
+                canGroup.position.y += (Math.sin(floatTime) * 0.18 + targetYPosition - canGroup.position.y) * 0.08; 
+                
+                // Scale calculations
+                const currentScale = canGroup.scale.x;
+                const nextScale = currentScale + (targetScale - currentScale) * 0.08;
+                canGroup.scale.set(nextScale, nextScale, nextScale);
+
+                // Rotation alignment
+                canGroup.rotation.z += (targetZRotation - canGroup.rotation.z) * 0.08;
+                canGroup.rotation.x += (targetXRotation - canGroup.rotation.x) * 0.08;
+
+                // Constant moderate auto-spin
+                canGroup.rotation.y += spinVelocity;
+                
+                // Decay velocity smoothly back to base constant moderate spin speed
+                spinVelocity += (targetSpinVelocity - spinVelocity) * 0.035;
+
+                // Diagnostic radar animation adjustments
+                radarGroup.position.x = canGroup.position.x;
+                radarGroup.position.y = canGroup.position.y;
+                
+                innerRing.rotation.z += 0.006;
+                outerRing.rotation.z -= 0.003;
+
+                innerRing.material.opacity += (radarTargetOpacity - innerRing.material.opacity) * 0.1;
+                outerRing.material.opacity += (radarTargetOpacity - outerRing.material.opacity) * 0.1;
+
+                // Active Particle Bubble calculations
+                bubbles.forEach(b => {
+                    b.mesh.position.y += b.speedY;
+                    b.mesh.position.x = b.baseX + Math.sin(floatTime * b.swaySpeed) * b.swayAmount;
+                    
+                    if (b.mesh.position.y > 6.0) {
+                        b.mesh.position.y = -6.0;
+                    }
+                    
+                    b.mesh.material.opacity += (bubbleTargetOpacity - b.mesh.material.opacity) * 0.08;
+                    
+                    // Grow bubble particles dynamically and make them fully bloom inside Section 6
+                    const scaleMultiplier = (bubbleTargetOpacity > 0.5) ? 1.0 : 0.25;
+                    const scaleVal = b.scale * nextScale * scaleMultiplier;
+                    b.mesh.scale.set(scaleVal, scaleVal, scaleVal);
+                });
+
+                // Shard/Pyramid particle update loop
+                polyParticles.forEach(p => {
+                    p.mesh.position.y += p.speedY;
+                    p.mesh.position.x = p.baseX + Math.sin(floatTime * p.swaySpeed) * p.swayAmount;
+                    
+                    p.mesh.rotation.x += p.rotSpeedX;
+                    p.mesh.rotation.y += p.rotSpeedY;
+
+                    if (p.mesh.position.y > 6.0) {
+                        p.mesh.position.y = -6.0;
+                    }
+
+                    p.mesh.material.opacity += (bubbleTargetOpacity - p.mesh.material.opacity) * 0.08;
+                });
+
+                renderer.render(scene, camera);
+            }
+            render();
+        }
+
+        // Update ThreeJS texture on variant change
+        function update3DTexture(variant) {
+            renderLabelTexture(variant);
+            canvasTexture.needsUpdate = true;
+            
+            // Adjust glowing holographic target components to match selected flavor
+            const newColor = new THREE.Color(variant.themeColor);
+            if (innerRing && outerRing) {
+                innerRing.material.color = newColor;
+                outerRing.material.color = newColor;
+            }
+
+            // Update Glowing podium ring (Section 5 stage)
+            if (podiumRing) {
+                podiumRing.material.color = newColor;
+            }
+
+            // Recalculate bubbles hues to dynamically coordinate shade spectrum
+            if (bubbles.length > 0) {
+                const baseColor = new THREE.Color(variant.themeColor);
+                
+                bubbles.forEach(b => {
+                    const workingColor = baseColor.clone();
+                    if (b.colorType === 'light') {
+                        workingColor.lerp(new THREE.Color(0xffffff), 0.55);
+                    } else if (b.colorType === 'dark') {
+                        workingColor.lerp(new THREE.Color(0x000000), 0.55);
+                    }
+                    b.mesh.material.color = workingColor;
+                });
+            }
+
+            // Update pyramid shards color accents
+            polyParticles.forEach(p => {
+                const baseColor = new THREE.Color(variant.themeColor);
+                baseColor.lerp(new THREE.Color(0x000000), 0.35); // Dark metallic variant tint
+                p.mesh.material.color = baseColor;
+            });
+        }
+
+        // Standard responsive resize handler
+        window.addEventListener('resize', () => {
+            if (!renderer || !camera) return;
+            const container = document.getElementById('canvas-3d-wrapper');
+            if (!container) return;
+            const appContainer = document.getElementById('app-container');
+            if (appContainer) {
+                container.style.height = appContainer.clientHeight + 'px';
+            }
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+            calculateSceneBounds();
+            // Trigger layout recalculation on viewport changes
+            window.dispatchEvent(new Event('scroll'));
+        });
+
+        // ==========================================
+        // DYNAMIC STATE THEME CONTROLLERS
+        // ==========================================
+        function updatePageTheme() {
+            const data = variants[activeIdx];
+            
+            // Play physical sweep sound
+            synthTransitionSwoosh();
+
+            // Slide out textual layers smoothly
+            const backText = document.getElementById('back-text');
+            const frontText = document.getElementById('front-text');
+
+            if (backText) backText.style.opacity = '0';
+            if (frontText) frontText.style.opacity = '0';
+
+            // Boost cylinder momentum during theme transitions
+            spinVelocity = 0.18;
+
+            // Snappy immediate background color transition (removed timeouts/delays)
+            document.body.style.backgroundColor = data.themeColor;
+            setSafeStyle('app-container', 'backgroundColor', data.themeBg);
+            document.documentElement.style.setProperty('--theme-color', data.themeColor);
+
+            // Swap textual elements with the gorgeous center split layout
+            const splitTextHtml = `
+                <span class="w-[45vw] text-right">${data.bgLeft}</span>
+                <span class="w-[45vw] text-left font-editorial italic font-normal lowercase tracking-wide ${data.accentClass} color-transition">${data.bgRight}</span>
+            `;
+            if (backText) backText.innerHTML = splitTextHtml;
+            if (frontText) frontText.innerHTML = splitTextHtml;
+
+            setSafeStyle('dynamic-border', 'borderColor', data.themeColor.replace("rgb", "rgba").replace(")", ", 0.13)"));
+            setSafeStyle('logo-dot', 'backgroundColor', data.themeColor);
+            
+            const priceEl = document.getElementById('dynamic-price');
+            if (priceEl) {
+                priceEl.innerText = data.price;
+                priceEl.style.color = data.themeColor;
+            }
+            
+            setSafeStyle('sec2-accent-text', 'color', data.themeColor);
+            setSafeStyle('sec3-accent-text', 'color', data.themeColor);
+            setSafeStyle('benefit-border-1', 'borderColor', data.themeColor);
+            setSafeStyle('benefit-border-2', 'borderColor', data.themeColor);
+
+            setSafeStyle('metric-dot-1', 'backgroundColor', data.themeColor);
+            setSafeStyle('metric-dot-2', 'backgroundColor', data.themeColor);
+            setSafeStyle('diagnostic-accent-title-1', 'color', data.themeColor);
+            setSafeStyle('diagnostic-accent-title-2', 'color', data.themeColor);
+
+            setSafeStyle('sec5-pretitle', 'color', data.themeColor);
+            setSafeStyle('sec5-rank', 'color', data.themeColor);
+            setSafeStyle('sec5-certified', 'color', data.themeColor);
+            setSafeStyle('sec6-dot', 'backgroundColor', data.themeColor);
+
+            // Swap 3D canvas texture map
+            update3DTexture(data);
+
+            // Fade back inside active viewport
+            if (backText) backText.style.opacity = '0.95';
+            if (frontText) frontText.style.opacity = '1';
+
+            isTransitioning = false;
+        }
+
+        // Carousel variant cycler helper
+        function cycleVariant(direction) {
+            if (isTransitioning) return;
+            isTransitioning = true;
+            activeIdx = (activeIdx + direction + variants.length) % variants.length;
+            updatePageTheme();
+        }
+
+        function gotoVariant(index) {
+            if (isTransitioning || activeIdx === index) return;
+            isTransitioning = true;
+            activeIdx = index;
+            updatePageTheme();
+        }
+
+        // Adds standard reward animation pops on cart badge triggers
+        function triggerCartPop() {
+            const badge = document.getElementById('cart-counter');
+            if (badge) {
+                badge.style.transform = "scale(1.5)";
+                setTimeout(() => {
+                    badge.style.transform = "scale(1)";
+                }, 250);
+            }
+        }
+
+        // Sound Toggle
+        function toggleSynthSounds() {
+            isMuted = !isMuted;
+            const label = document.getElementById('audio-status-label');
+            const bars = document.getElementById('audio-wave') ? document.getElementById('audio-wave').querySelectorAll('div') : [];
+
+            if (isMuted) {
+                if (label) {
+                    label.innerText = "SOUND: MUTED";
+                    label.classList.add('text-neutral-400');
+                }
+                bars.forEach(bar => {
+                    bar.style.animationPlayState = 'paused';
+                    bar.style.opacity = '0.3';
+                });
+            } else {
+                getAudioContext();
+                if (label) {
+                    label.innerText = "SOUND: ACTIVE";
+                    label.classList.remove('text-neutral-400');
+                }
+                bars.forEach(bar => {
+                    bar.style.animationPlayState = 'running';
+                    bar.style.opacity = '1';
+                });
+                synthCanCrackSound();
+            }
+        }
+
+        // ==========================================
+        // SHOPPING CART LOGIC AND DRAWER ACTIONS
+        // ==========================================
+        function toggleCartDrawer(open) {
+            const overlay = document.getElementById('cart-overlay');
+            const drawer = document.getElementById('cart-drawer');
+            
+            if (open) {
+                updateCartUI();
+                if (overlay) overlay.classList.remove('pointer-events-none', 'opacity-0');
+                if (drawer) drawer.classList.remove('translate-x-full');
+            } else {
+                if (overlay) {
+                    overlay.classList.add('opacity-0');
+                    overlay.classList.add('pointer-events-none');
+                }
+                if (drawer) drawer.classList.add('translate-x-full');
+            }
+        }
+
+        function addActiveProductToCart() {
+            const currentVariant = variants[activeIdx];
+            const existingItem = cartItems.find(item => item.id === currentVariant.index);
+
+            // Parse numeric rate
+            const basePrice = parseFloat(currentVariant.price.replace(/[^\d.]/g, ''));
+
+            if (existingItem) {
+                existingItem.qty += 1;
+            } else {
+                cartItems.push({
+                    id: currentVariant.index,
+                    name: currentVariant.name,
+                    price: basePrice, 
+                    priceLabel: currentVariant.price,
+                    qty: 1,
+                    tagline: currentVariant.tagline,
+                    icon: currentVariant.cartIcon
+                });
+            }
+
+            updateCartUI();
+            triggerCartPop();
+        }
+
+        function adjustQty(id, delta) {
+            const item = cartItems.find(item => item.id === id);
+            if (item) {
+                item.qty += delta;
+                if (item.qty <= 0) {
+                    cartItems = cartItems.filter(i => i.id !== id);
+                }
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const cartItemsList = document.getElementById('cart-items-list');
+            const counterBadge = document.getElementById('cart-counter');
+            const drawerCount = document.getElementById('cart-drawer-count');
+            const subtotalLabel = document.getElementById('cart-subtotal');
+
+            if (!cartItemsList) return; // Robust null-check to prevent pre-render crashes
+
+            let totalItems = 0;
+            let subtotal = 0;
+            cartItemsList.innerHTML = '';
+
+            if (cartItems.length === 0) {
+                cartItemsList.innerHTML = `
+                    <div class="py-12 text-center text-neutral-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto mb-4 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                        </svg>
+                        <p class="text-sm font-semibold uppercase tracking-wider">Your cart is empty</p>
+                    </div>
+                `;
+            } else {
+                cartItems.forEach(item => {
+                    totalItems += item.qty;
+                    subtotal += item.price * item.qty;
+
+                    cartItemsList.innerHTML += `
+                        <div class="flex gap-4 items-center bg-neutral-50 p-4 rounded-2xl border border-neutral-100 font-sans">
+                            <!-- Custom dynamic SVG thumbnail matching variant style -->
+                            <div class="w-16 h-16 rounded-xl flex items-center justify-center bg-neutral-200/50 shadow-inner overflow-hidden">
+                                ${item.icon}
+                            </div>
+                            <div class="flex-grow">
+                                <span class="text-[9px] font-extrabold tracking-widest text-neutral-400 block">${item.tagline}</span>
+                                <h4 class="font-display font-bold text-sm text-neutral-900 leading-tight text-neutral-950">${item.name}</h4>
+                                <span class="text-xs font-bold text-neutral-500 mt-1 block">${item.priceLabel}</span>
+                            </div>
+                            <div class="flex items-center gap-2.5 bg-white border border-neutral-200/60 rounded-full px-2.5 py-1">
+                                <button onclick="adjustQty(${item.id}, -1)" class="w-5 h-5 flex items-center justify-center font-bold text-xs text-neutral-400 hover:text-neutral-900 transition-colors cursor-pointer">-</button>
+                                <span class="text-xs font-black min-w-4 text-center text-neutral-800">${item.qty}</span>
+                                <button onclick="adjustQty(${item.id}, 1)" class="w-5 h-5 flex items-center justify-center font-bold text-xs text-neutral-400 hover:text-neutral-900 transition-colors cursor-pointer">+</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            if (counterBadge) counterBadge.innerText = totalItems;
+            if (drawerCount) drawerCount.innerText = `${totalItems} ${totalItems === 1 ? 'Item' : 'Items'}`;
+            if (subtotalLabel) subtotalLabel.innerText = `$${subtotal.toFixed(2)}`;
+        }
+
+        function triggerCheckoutFlow() {
+            if (cartItems.length === 0) return;
+            toggleCartDrawer(false);
+            
+            const modal = document.getElementById('checkout-modal');
+            if (modal) {
+                modal.classList.remove('pointer-events-none', 'opacity-0');
+                const box = modal.querySelector('div');
+                if (box) box.classList.remove('scale-95');
+            }
+            
+            cartItems = [];
+            updateCartUI();
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkout-modal');
+            if (modal) {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                const box = modal.querySelector('div');
+                if (box) box.classList.add('scale-95');
+            }
+        }
+
+        // ==========================================
+        // SCROLL AND VIEW INTERSECTION CHOREOGRAPHY
+        // ==========================================
+        const viewport = document.getElementById('scroll-viewport');
+
+        if (viewport) {
+            viewport.addEventListener('scroll', () => {
+                const scrollY = viewport.scrollTop;
+                const vh = viewport.clientHeight;
+                
+                // Map scroll fraction across 6 sections (0.0 to 5.0 progress)
+                const progress = Math.min(5, Math.max(0, scrollY / vh));
+                const isMobile = window.innerWidth < 768;
+
+                if (isMobile) {
+                    targetX = 0;
+                    targetYPosition = -(progress * 1.8); 
+                    targetScale = 0.45 + (progress * 0.15); 
+                    targetZRotation = -0.18 + (progress * 0.15);
+                    targetXRotation = 0.15;
+                    radarTargetOpacity = 0;
+                    bubbleTargetOpacity = 0.08;
+                } else {
+                    calculateSceneBounds();
+                    const rightBoundary = visibleWidth / 2;
+
+                    // Dynamic multi-stage color interpolation for Section 6 dark mode transitions
+                    const currentVariant = variants[activeIdx];
+                    if (progress > 4.0) {
+                        const t = progress - 4.0; // 0.0 to 1.0 interval mapping
+                        const colorStart = new THREE.Color(currentVariant.themeBg);
+                        const colorEnd = new THREE.Color('#0a0a0a'); // Dark theme
+                        colorStart.lerp(colorEnd, t);
+                        
+                        setSafeStyle('app-container', 'backgroundColor', '#' + colorStart.getHexString());
+                        bubbleTargetOpacity = 0.08 + t * 0.87; // Grow particles opacity in last section
+                    } else {
+                        setSafeStyle('app-container', 'backgroundColor', currentVariant.themeBg);
+                        bubbleTargetOpacity = 0.08;
+                    }
+
+                    // Dynamic color transition for header logo visibility in dark Section 6
+                    const header = document.getElementById('main-header');
+                    if (header) {
+                        if (progress > 4.2) {
+                            header.classList.remove('text-neutral-900');
+                            header.classList.add('text-white');
+                        } else {
+                            header.classList.remove('text-white');
+                            header.classList.add('text-neutral-900');
+                        }
+                    }
+
+                    if (progress <= 1.0) {
+                        // ==========================================
+                        // SECTION 1 -> SECTION 2 (Center -> Right Edge)
+                        // ==========================================
+                        const t = progress;
+                        const startScale = 0.55;
+                        const endScale = 0.85;
+                        targetScale = startScale + t * (endScale - startScale);
+
+                        const targetRadius = 1.35 * targetScale;
+                        const edgeOffset = targetRadius * 0.18; // Peeking offset
+                        const rightEdgeX = rightBoundary - edgeOffset;
+
+                        targetX = t * rightEdgeX;
+                        // Lift target container alignment upward to avoid footer overlap
+                        targetYPosition = t * 0.15; 
+                        targetZRotation = -0.18 + t * 0.18;
+                        targetXRotation = 0.15;
+                        targetSpinVelocity = 0.0075;
+                        radarTargetOpacity = 0;
+
+                        // Hide Section 5 Podium below
+                        if (podiumGroup) podiumGroup.position.y = -15;
+
+                    } else if (progress > 1.0 && progress <= 2.0) {
+                        // ==========================================
+                        // SECTION 2 -> SECTION 3 (Right Edge -> Left Edge)
+                        // ==========================================
+                        const t = progress - 1.0;
+                        targetScale = 0.85;
+
+                        const targetRadius = 1.35 * targetScale;
+                        const edgeOffset = targetRadius * 0.18; 
+                        const rightEdgeX = rightBoundary - edgeOffset;
+                        const leftEdgeX = -(rightBoundary - edgeOffset);
+
+                        targetX = (1 - t) * rightEdgeX + t * leftEdgeX;
+                        targetYPosition = 0.15 * (1 - t) + t * 0.15; // Raised slightly
+                        targetZRotation = 0.0 - t * 0.10;
+                        targetXRotation = 0.15;
+                        targetSpinVelocity = 0.0075;
+                        radarTargetOpacity = 0;
+
+                        if (podiumGroup) podiumGroup.position.y = -15;
+
+                    } else if (progress > 2.0 && progress <= 3.0) {
+                        // ==========================================
+                        // SECTION 3 -> SECTION 4 (Left Edge -> Center Diagnostic rings)
+                        // ==========================================
+                        const t = progress - 2.0;
+                        const startScale = 0.85;
+                        const endScale = 0.45; 
+                        targetScale = startScale + t * (endScale - startScale);
+
+                        const targetRadius = 1.35 * startScale;
+                        const edgeOffset = targetRadius * 0.18;
+                        const leftEdgeX = -(rightBoundary - edgeOffset);
+
+                        targetX = (1 - t) * leftEdgeX + t * 0; 
+                        targetYPosition = 0.15 * (1 - t) + t * 0.12; 
+                        targetZRotation = -0.10 + t * 0.10; 
+                        targetXRotation = 0.15;
+                        
+                        targetSpinVelocity = 0.0075 + t * 0.065; 
+                        radarTargetOpacity = t * 0.45; 
+
+                        if (podiumGroup) podiumGroup.position.y = -15;
+
+                    } else if (progress > 3.0 && progress <= 4.0) {
+                        // ==========================================
+                        // SECTION 4 -> SECTION 5 (Drop & Roll onto Podium stage)
+                        // ==========================================
+                        const t = progress - 3.0;
+                        
+                        // Scale transitions to sitting beautifully on podium base
+                        const startScale = 0.45;
+                        const endScale = 0.65;
+                        targetScale = startScale + t * (endScale - startScale);
+
+                        targetX = 0; // Centered stage
+                        
+                        // Drops down from above/center onto base (Resting center exactly on podium platform)
+                        const startY = 0.12;
+                        const endY = -0.3; 
+                        targetYPosition = startY + t * (endY - startY);
+
+                        // Roll rotation effect as it drops onto base
+                        targetZRotation = 0 + (t * Math.PI * 2); // Elegant 360 drop-spin
+                        targetXRotation = 0.15 - (t * 0.15); // Stand upright
+                        
+                        targetSpinVelocity = 0.0725 * (1 - t) + t * 0.0075; // Settle speed down
+                        radarTargetOpacity = 0.45 * (1 - t); // Diagnostic rings fade out
+
+                        // Slide up 3D Podium dynamically on scroll (Lowered so that the bottom is barely off the bottom edge)
+                        if (podiumGroup) podiumGroup.position.y = -15 + (t * 12.4); // Slides to Y = -2.6
+
+                    } else {
+                        // ==========================================
+                        // SECTION 5 -> SECTION 6 (Podium -> Defy Gravity floating bubble cloud)
+                        // ==========================================
+                        const t = progress - 4.0;
+                        targetScale = 0.65;
+                        targetX = 0;
+                        
+                        // Left on Section 5 as the viewport scrolls past
+                        targetYPosition = -0.3 - (t * 8.5); 
+                        targetZRotation = Math.PI * 2;
+                        targetXRotation = 0;
+
+                        targetSpinVelocity = 0.0075;
+                        radarTargetOpacity = 0;
+
+                        // Scroll the 3D podium down off-screen natively
+                        if (podiumGroup) podiumGroup.position.y = -2.6 - (t * 8.5);
+                    }
+                }
+            });
+        }
+
+        // Setup Fade-in intersection animations for editorial panels (slower transition triggers)
+        function initScrollAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.remove('opacity-0', 'translate-y-12');
+                        entry.target.classList.add('opacity-100', 'translate-y-0');
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            document.querySelectorAll('.reveal-element').forEach(element => {
+                observer.observe(element);
+            });
+        }
+
+        // Initialize Scene and Audio configurations upon page loading
+        window.onload = function() {
+            // Constrain canvas container layout explicitly to match viewport limits of container bezel
+            const appContainer = document.getElementById('app-container');
+            const canvasWrapper = document.getElementById('canvas-3d-wrapper');
+            if (appContainer && canvasWrapper) {
+                canvasWrapper.style.height = appContainer.clientHeight + 'px';
+            }
+
+            init3DCan();
+            updateCartUI();
+            initScrollAnimations();
+            
+            // Set initial theme setup variable
+            document.documentElement.style.setProperty('--theme-color', variants[0].themeColor);
+            
+            // Autoplay sound system trigger unlock
+            document.addEventListener('click', () => {
+                getAudioContext();
+            }, { once: true });
+        };
+    </script>
+</body>
+</html>
